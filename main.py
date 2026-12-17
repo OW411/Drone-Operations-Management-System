@@ -47,9 +47,6 @@ def search_by_job_id(search_query):
         print(query)
         return query
 
-#job_id = int(input('Search By Job ID: '))
-#search_by_job_id(search_query = ((job_id),))
-
 #search by client name
 def search_by_client_name(search_by_client_query):
     query = cur.execute("""SELECT c.client_id, c.first_name, c.last_name, c.email_address, c.company, j.job_id, j.date, j.location, j.status, j.priority, j.quoted_amount, j.days_taken_for_delivery, s.service_id, s.service_name
@@ -64,12 +61,8 @@ def search_by_client_name(search_by_client_query):
     else:
         print(query)
     return query
-         
-#first_name = str(input('Enter Client First Name: ').strip().capitalize())
-#last_name = str(input('Enter Client Last Name: ').strip().capitalize())
-#search_by_client_name(search_by_client_query = ((first_name),(last_name),))
 
-
+#search by company name
 def search_by_company_name(search_by_company_name_query):
     query = cur.execute("""SELECT c.client_id, c.first_name, c.last_name, c.email_address, c.company, j.job_id, j.date, j.location, j.status, j.priority, j.quoted_amount, j.days_taken_for_delivery, s.service_id, s.service_name
                         FROM clients as c
@@ -83,10 +76,6 @@ def search_by_company_name(search_by_company_name_query):
     else:
         print(query)
     return query
-
-#company_name = str(input('Enter Company Name: ').strip().title())
-#search_by_company_name(search_by_company_name_query = (company_name,))
-
 
 #search by date 
 #not finished
@@ -119,13 +108,6 @@ months = {
     "November": 11,
     "December": 12
 }
-#day = int(input('Enter Day: '))
-#month = input('Enter Month: ').strip().title()
-#year = int(input('Enter Year: '))
-
-#date = (f"{year}-{months[month]:02d}-{day:02d}")
-#print(date)
-#search_by_date(search_by_date_query = (date,))
 
 #search by email address
 def search_by_email(search_by_email):
@@ -142,9 +124,6 @@ def search_by_email(search_by_email):
         print(query)
     return query
 
-#email = str(input('Enter Email Address: '))
-#search_by_email(search_by_email = (email,))
-
 #location
 def search_by_location(search_by_location):
     query = cur.execute("""SELECT c.client_id, c.first_name, c.last_name, c.email_address, c.company, j.job_id, j.date, j.location, j.status, j.priority, j.quoted_amount, j.days_taken_for_delivery, s.service_id, s.service_name
@@ -159,10 +138,6 @@ def search_by_location(search_by_location):
     else:
         print(query)
     return query
-
-#location = str(input('Enter Job Location: ')).title()
-#search_by_location(search_by_location = (location,))
-
 
 # status
 def search_by_status(search_by_status):
@@ -179,9 +154,6 @@ def search_by_status(search_by_status):
         print(query)
     return query
 
-#status = str(input('Enter Current Job Status: ')).lower()
-#search_by_status(search_by_status = (status,))
-
 # priority
 def search_by_priority(search_by_priority):
     query = cur.execute("""SELECT c.client_id, c.first_name, c.last_name, c.email_address, c.company, j.job_id, j.date, j.location, j.status, j.priority, j.quoted_amount, j.days_taken_for_delivery, s.service_id, s.service_name
@@ -196,9 +168,6 @@ def search_by_priority(search_by_priority):
     else:
         print(query)
     return query
-
-#priority = str(input('Enter Priority Level: ')).lower()
-#search_by_priority(search_by_priority = (priority,))
 
 # quoted amount is within
 
@@ -254,8 +223,66 @@ def search_by_value_less(search_by_value_less):
         print(query)
     return query
 
-value = float(input('Enter a Number: '))
-search_by_value_less(search_by_value_less = (value,))
+#value = float(input('Enter a Number: '))
+#search_by_value_less(search_by_value_less = (value,))
+
+while True:
+    option = int(input("Select an Option: "))
+    if option == 1:
+        view_all()
+    elif option == 2:
+        print("Search By Options:")
+        print("1. Job ID")
+        print("2. Client Name")
+        print("3. Company Name")
+        print("4. Date")
+        print("5. Email")
+        print("6. Location")
+        print("7. Status")
+        print("8. Priority")
+        print("9. Quoted_amounts")
+
+        search_option = int(input("Select an Option to Search By: "))
+
+        if search_option == 1:
+            job_id = int(input('Search By Job ID: '))
+            search_by_job_id(search_query = ((job_id),))
+
+        elif search_option == 2:
+            first_name = str(input('Enter Client First Name: ').strip().capitalize())
+            last_name = str(input('Enter Client Last Name: ').strip().capitalize())
+            search_by_client_name(search_by_client_query = ((first_name),(last_name),))
+
+        elif search_option == 3:
+            company_name = str(input('Enter Company Name: ').strip().title())
+            search_by_company_name(search_by_company_name_query = (company_name,))
+        elif search_option == 4:
+            day = int(input('Enter Day: '))
+            month = input('Enter Month: ').strip().title()
+            year = int(input('Enter Year: '))
+
+            date = (f"{year}-{months[month]:02d}-{day:02d}")
+            print(date)
+            search_by_date(search_by_date_query = (date,))
+        elif search_option == 5:
+            email = str(input('Enter Email Address: '))
+            search_by_email(search_by_email = (email,))
+        elif search_option == 6:
+            location = str(input('Enter Job Location: ')).title()
+            search_by_location(search_by_location = (location,))
+        elif search_option == 7:
+            status = str(input('Enter Current Job Status: ')).lower()
+            search_by_status(search_by_status = (status,))
+        elif search_option == 8:
+            priority = str(input('Enter Priority Level: ')).lower()
+            search_by_priority(search_by_priority = (priority,))
+        elif search_option == 9:
+            print("In Progress")
+        else:
+            print("Option Not Available")
+    else: 
+        break
+
 
 con.close()
 
