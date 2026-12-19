@@ -7,7 +7,7 @@ pd.set_option("display.max_rows",100)
 #sqlite3 connection
 con = sqlite3.connect(r"sql_capstone_project/drone_operations.db")
 cur = con.cursor()
-
+con.execute("PRAGMA foreign_keys = ON")
 ###Functions
 
 #view all function
@@ -22,19 +22,22 @@ def view_all():
 
 #search by job function
 def search_by_job_id(search_query):
-    row_count = pd.read_sql_query("SELECT COUNT(*) FROM jobs",con).iloc[0,0]
-    if job_id > row_count:
-        print("No Job Number With That ID")
+    query = cur.execute("""
+        SELECT c.client_id, c.first_name, c.last_name,
+               c.email_address, c.company,
+               j.job_id, j.date, j.location,
+               j.status, j.priority, j.quoted_amount,
+               j.days_taken_for_delivery,
+               s.service_id, s.service_name
+        FROM clients AS c
+        JOIN jobs AS j ON c.client_id = j.client_id
+        JOIN services AS s ON s.service_id = j.service_id
+        WHERE j.job_id = ?
+    """, search_query).fetchall()
+    if not query:
+        print("No job found with that ID")
     else:
-        query = cur.execute("""SELECT c.client_id, c.first_name, c.last_name, c.email_address, c.company, j.job_id, j.date, j.location, j.status, j.priority, j.quoted_amount, j.days_taken_for_delivery, s.service_id, s.service_name
-            FROM clients as c
-            JOIN jobs as j
-            ON c.client_id = j.client_id
-            JOIN services as s
-            ON s.service_id = j.service_id
-            WHERE j.job_id = ?""", search_query).fetchall()
         print(query)
-        return query
 
 #search by client name
 def search_by_client_name(search_by_client_query):
@@ -61,7 +64,7 @@ def search_by_company_name(search_by_company_name_query):
                         ON s.service_id = j.service_id
                         WHERE c.company = ?""", search_by_company_name_query).fetchall()
     if not query:
-        print("No Matching Client Name")
+        print("No Matching Company Name")
     else:
         print(query)
     return query
@@ -250,7 +253,7 @@ def add_service(insert_service_data):
 
         query = pd.read_sql_query("SELECT * FROM services",con)
         print(query.tail(1))
-        print("Client Was Successfully Added To Database")
+        print("Service Was Successfully Added To Database")
     except sqlite3.Error as e:
         print(f"Error was reacher: {e}")
         con.rollback()
@@ -276,8 +279,8 @@ def update_client_info(update_client_data):
 
 #update job
 def update_job_info(update_job_data):
-        valid_columns = ['client_id', 'service_id' 'date', 'location', 'status', 'priority', 'quoted_amount']
-        valid_job_id = pd.read_sql("SELECT job_id FROM jobs ORDER BY job_id_id ASC",con)
+        valid_columns = ['client_id', 'service_id', 'date', 'location', 'status', 'priority', 'quoted_amount']
+        valid_job_id = pd.read_sql("SELECT job_id FROM jobs ORDER BY job_id ASC",con)
         valid_job_id_max = valid_job_id.tail(1).iloc[0,0]
         try:
             if column in valid_columns and job_id <= valid_job_id_max: 
@@ -304,7 +307,7 @@ def update_service_info(update_service_data):
                 con.commit()
                 query = pd.read_sql_query("SELECT * FROM services",con)
                 print(query)
-                print("Job Info Was Updated Successfully")
+                print("Service Info Was Updated Successfully")
                 print(f"Rows Updated: {cur.rowcount}")
             else:
                 print("Not Valid Input")
@@ -314,21 +317,23 @@ def update_service_info(update_service_data):
 
 #delete job
 def delete_job_row(delete_job_data):
-    valid_job_id = pd.read_sql("SELECT job_id FROM jobs ORDER BY job_id ASC",con)
-    valid_job_id_max = valid_job_id.tail(1).iloc[0,0]
     try:
-        if job_id <= valid_job_id_max:
-            cur.execute("DELETE FROM jobs WHERE job_id = ? ", delete_job_data)
-            con.commit()
-            query = pd.read_sql_query("SELECT * FROM jobs",con)
-            print(query)
-            print("Job Info Was Updated Successfully")
-            print(f"Rows Updated: {cur.rowcount}")
+        cur.execute(
+            "DELETE FROM jobs WHERE job_id = ?",
+            delete_job_data
+        )
+
+        rows_deleted = cur.rowcount
+        con.commit()
+
+        if rows_deleted == 0:
+            print("Job ID not found")
         else:
-            print('Job ID not found')
+            print("Job deleted successfully")
+
     except sqlite3.Error as e:
-        print("Database Error Found: ")
         con.rollback()
+        print(f"Database error: {e}")
 
 ###User Interface
 
@@ -343,12 +348,14 @@ while True:
     print("3. Add Jobs")
     print("4. Update Job Information")
     print("5. Delete Jobs")
+    print("6. Exit")
     print(" ")
     print("==============================================")
     try:
         option = int(input("Select an Option: "))
     except ValueError as e:
         print(f"Value Error Was reached: {e}")
+        continue
         
 
     if option == 1: #view all
@@ -545,6 +552,8 @@ while True:
             delete_job_row(delete_job_data=(job_id,))
         except ValueError as e:
             print(f"Value Error Reached: {e}")
+    elif option == 6:
+        break
     else: 
         break
 
