@@ -53,6 +53,155 @@ cur.executemany("INSERT OR IGNORE INTO services(service_name, standard_quote, av
 #job data
 cur.executemany("INSERT OR IGNORE INTO jobs(client_id,service_id, date, location, status, priority, quoted_amount, days_taken_for_delivery) VALUES (?,?,?,?,?,?,?,?)", initial_data.initial_job_data)
 
+
+def delete_client_row(delete_client_data):
+    valid_client_id = pd.read_sql("SELECT client_id FROM clients ORDER BY client_id ASC",con)
+    valid_client_id_max = valid_client_id.tail(1).iloc[0,0]
+    try:
+        if client_id <= valid_client_id_max:
+            cur.execute("DELETE FROM clients WHERE client_id = ? ", delete_client_data)
+            con.commit()
+            query = pd.read_sql_query("SELECT * FROM clients",con)
+            print(query)
+            print("Job Info Was Updated Successfully")
+            print(f"Rows Updated: {cur.rowcount}")
+        else:
+            print('Client ID not found')
+    except sqlite3.Error as e:
+        print(f"Database Error Found: {e}")
+        con.rollback()
+
+try:
+    client_id = int(input("Select a Client ID to Delete: "))
+    delete_client_row(delete_client_data=(client_id,))
+except ValueError as e:
+    print(f"Value Error Reached: {e}")
+
+
+
+def delete_job_row(delete_job_data):
+    valid_job_id = pd.read_sql("SELECT job_id FROM jobs ORDER BY job_id ASC",con)
+    valid_job_id_max = valid_job_id.tail(1).iloc[0,0]
+    try:
+        if job_id <= valid_job_id_max:
+            cur.execute("DELETE FROM jobs WHERE job_id = ? ", delete_job_data)
+            con.commit()
+            query = pd.read_sql_query("SELECT * FROM jobs",con)
+            print(query)
+            print("Job Info Was Updated Successfully")
+            print(f"Rows Updated: {cur.rowcount}")
+        else:
+            print('Job ID not found')
+    except sqlite3.Error as e:
+        print(f"Database Error Found: {e}")
+        con.rollback()
+
+try:
+    job_id = int(input("Select a Job ID to Delete: "))
+    delete_job_row(delete_job_data=(job_id,))
+except ValueError as e:
+    print(f"Value Error Reached: {e}")
+
+
+
+
+def update_service_info(update_service_data):
+        valid_columns = ['service_name','standard_quote', 'average_amount_of_days_for_delivery']
+        valid_service_id = pd.read_sql("SELECT service_id FROM services ORDER BY service_id ASC",con)
+        valid_service_id_max = valid_service_id.tail(1).iloc[0,0]
+        try:
+            if column in valid_columns and service_id <= valid_service_id_max: 
+                cur.execute(f"UPDATE services SET {column} = ? WHERE service_id = ?", update_service_data)
+                con.commit()
+                query = pd.read_sql_query("SELECT * FROM services",con)
+                print(query)
+                print("Job Info Was Updated Successfully")
+                print(f"Rows Updated: {cur.rowcount}")
+            else:
+                print("Not Valid Input")
+        except sqlite3.Error as e:
+            print(f"Error was reached:  {e}")
+            con.rollback()
+
+print("Options to Edit: 'service_name','standard_quote', 'average_amount_of_days_for_delivery''")
+try:
+    column = str(input("Select the Column to Edit: ")).lower().strip()
+    service_id = int(input("Input Service ID: "))
+    column_value = str(input("What Value Would You Like to Set: "))
+    update_service_info(update_service_data=(column_value, service_id))
+except ValueError as e:
+    print(f"Value Error: {e}")
+
+
+
+
+
+
+def update_job_info(update_job_data):
+        valid_columns = ['client_id', 'service_id' 'date', 'location', 'status', 'priority', 'quoted_amount']
+        valid_job_id = pd.read_sql("SELECT job_id FROM jobs ORDER BY job_id ASC",con)
+        valid_job_id_max = valid_job_id.tail(1).iloc[0,0]
+        try:
+            if column in valid_columns and job_id <= valid_job_id_max: 
+                cur.execute(f"UPDATE jobs SET {column} = ? WHERE job_id = ?", update_job_data)
+                con.commit()
+                query = pd.read_sql_query("SELECT * FROM jobs",con)
+                print(query)
+                print("Job Info Was Updated Successfully")
+                print(f"Rows Updated: {cur.rowcount}")
+            else:
+                print("Not Valid Input")
+        except sqlite3.Error as e:
+            print(f"Error was reached:  {e}")
+            con.rollback()
+
+print("Options to Edit: 'client_id', 'service_id' 'date', 'location', 'status', 'priority', 'quoted_amount'")
+try:
+    column = str(input("Select the Column to Edit: ")).lower().strip()
+    job_id = int(input("Input Job ID: "))
+    column_value = str(input("What Value Would You Like to Set: "))
+    update_job_info(update_job_data=(column_value, job_id))
+except ValueError as e:
+    print(f"Value Error: {e}")
+
+
+
+
+
+
+
+
+
+
+
+def update_client_info(update_client_data):
+        valid_columns = ["first_name", "last_name", "email_address", "company"]
+        valid_client_id = pd.read_sql("SELECT client_id FROM clients ORDER BY client_id ASC",con)
+        valid_client_id_max = valid_client_id.tail(1).iloc[0,0]
+        try:
+            if column in valid_columns and client_id <= valid_client_id_max: 
+                cur.execute(f"UPDATE clients SET {column} = ? WHERE client_id = ?", update_client_data)
+                con.commit()
+                query = pd.read_sql_query("SELECT * FROM clients",con)
+                print(query)
+                print("Client Info Was Updated Successfully")
+                print(f"Rows Updated: {cur.rowcount}")
+            else:
+                print("Not Valid Input")
+        except sqlite3.Error as e:
+            print(f"Error was reached:  {e}")
+            con.rollback()
+
+print("Options to Edit: 'first_name', 'last_name', 'email_address' and 'company'")
+try:
+    column = str(input("Select the Column to Edit: ")).lower().strip()
+    client_id = int(input("Input Job ID: "))
+    column_value = str(input("What Value Would You Like to Set: "))
+    update_client_info(update_client_data=(column_value, client_id))
+except ValueError as e:
+    print(f"Value Error: {e}")
+
+
 def add_service(insert_service_data):
     try:
         cur.execute("INSERT INTO services (service_name, standard_quote, average_amount_of_days_for_delivery) VALUES (?,?,?)", insert_service_data)
